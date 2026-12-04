@@ -38,6 +38,28 @@ Add to your `.cursor/mcp.json`:
 }
 ```
 
+### VS Code
+
+For VS Code's own chat (GitHub Copilot), click the **Install in VS Code** badge above or add to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "mcpskills": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@mcpskillsio/server"]
+    }
+  }
+}
+```
+
+Using the Claude Code extension in VS Code? It keeps its own server list and doesn't read `mcp.json`, so the badge above won't reach it. Run this in VS Code's terminal instead:
+
+```bash
+claude mcp add mcpskills -- npx @mcpskillsio/server
+```
+
 ### Claude Desktop
 
 Add to `claude_desktop_config.json`:
