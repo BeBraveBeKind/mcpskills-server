@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.5.4 — Docs
+
+No code changes. Everything from 2.5.3 runs identically. This release puts the
+updated README on the npm page.
+
+- README: new VS Code install section. It says the Install in VS Code badge and
+  `.vscode/mcp.json` are for VS Code's own chat (GitHub Copilot), and gives
+  Claude Code extension users the `claude mcp add` command, because that
+  extension keeps its own server list.
+
 ## 2.5.3 — Distribution & Discoverability
 
 No changes to the server's tools, scoring, or API behavior — everything from
