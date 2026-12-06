@@ -54,6 +54,26 @@ jobs:
       - name: Publish to npm (provenance via OIDC)
         run: npm publish --provenance --access public
 
+      # npm can take a minute or more to serve a newly published version, and the
+      # MCP Registry rejects server.json until it can fetch that version (2.5.4 hit
+      # this). Poll the same URL the registry's validator fetches before publishing.
+      - name: Wait for npm to serve the new version
+        run: |
+          NAME="$(node -p "require('./server.json').packages[0].identifier")"
+          VERSION="$(node -p "require('./server.json').packages[0].version")"
+          URL="https://registry.npmjs.org/${NAME/\//%2F}/$VERSION"
+          for i in $(seq 1 30); do
+            CODE="$(curl -s -o /dev/null --max-time 15 -w '%{http_code}' "$URL" || true)"
+            if [ "$CODE" = "200" ]; then
+              echo "npm serves $NAME@$VERSION (attempt $i)"
+              exit 0
+            fi
+            echo "attempt $i: $URL returned HTTP $CODE; waiting 10s"
+            sleep 10
+          done
+          echo "::error::npm did not serve $NAME@$VERSION within 5 minutes. Re-running this job will fail at npm publish (the version already exists), so publish server.json to the MCP Registry by hand with mcp-publisher."
+          exit 1
+
       - name: Install mcp-publisher
         run: curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
 
